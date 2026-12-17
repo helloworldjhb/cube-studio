@@ -8,7 +8,7 @@ import sys
 
 from dateutil import tz
 
-from flask_appbuilder.security.manager import AUTH_REMOTE_USER, AUTH_DB, AUTH_LDAP
+from flask_appbuilder.security.manager import AUTH_DB
 from myapp.stats_logger import DummyStatsLogger
 
 
@@ -58,14 +58,12 @@ FLASK_USE_RELOAD = True
 # and it's more secure to turn it off in production settings.
 SHOW_STACKTRACE = True
 
-# Extract and use X-Forwarded-For/X-Forwarded-Proto headers?
-ENABLE_PROXY_FIX = False
 
 # ------------------------------
 # GLOBALS FOR APP Builder
 # ------------------------------
 # 应用名
-APP_NAME = "Cube-Studio"
+APP_NAME = "CubeStudio"
 
 # 图标
 APP_ICON = "/static/assets/images/myapp-logo.png"
@@ -80,40 +78,18 @@ LOGO_TARGET_PATH = None
 # ----------------------------------------------------
 # 认证类型
 # AUTH_DB : 数据库账号密码配置
-# AUTH_LDAP : LDAP认证
-# AUTH_REMOTE_USER : 远程用户认证，或者OpenID认证，或者公司内部自定义的接口获取用户信息方法
 AUTH_TYPE = AUTH_DB
 
-# AUTH_TYPE = AUTH_REMOTE_USER
 # Uncomment to setup Full admin role name
 # AUTH_ROLE_ADMIN = 'Admin'
 
-# 游客(非注册用户)的默认角色，目前没用
-# AUTH_ROLE_PUBLIC = 'Public'
-
 # 是否允许用户注册
 AUTH_USER_REGISTRATION = False
-# 是否允许其他平台的接入，允许后，其他平台可设置cookie在本平台登录，并可跳过登录api调用
-AUTH_PLATFORM_ACCESS = False
 # 注册用户的默认角色
 AUTH_USER_REGISTRATION_ROLE = "Gamma"
 
 # RECAPTCHA_PUBLIC_KEY = 'GOOGLE PUBLIC KEY FOR RECAPTCHA'
 # RECAPTCHA_PRIVATE_KEY = 'GOOGLE PRIVATE KEY FOR RECAPTCHA'
-
-OAUTH_PROVIDERS=[]
-
-#LDAP认证时, ldap server
-AUTH_LDAP_SERVER = "ldap://xx.xx.xx.xx"
-AUTH_LDAP_PORT = "xx"
-AUTH_LDAP_USE_TLS = False
-AUTH_LDAP_BASE_DN = 'cpcnet.local'   # 基准dn
-
-# OpenID认证的提供方
-# OPENID_PROVIDERS = [
-#    { 'name': 'Yahoo', 'url': 'https://open.login.yahoo.com/' },
-#    { 'name': 'Flickr', 'url': 'https://www.flickr.com/<username>' },
-
 
 # ---------------------------------------------------
 # 语言翻译上的配置
@@ -326,14 +302,6 @@ BUG_REPORT_URL = None
 # Send user to a link where they can read more about Myapp
 DOCUMENTATION_URL = None
 
-# Do you want Talisman enabled?
-TALISMAN_ENABLED = False
-# If you want Talisman, how do you want it configured??
-TALISMAN_CONFIG = {
-    "content_security_policy": None,
-    "force_https": True,
-    "force_https_permanent": False,
-}
 # 前端静态文件的默认缓存时间
 SEND_FILE_MAX_AGE_DEFAULT=300
 
@@ -576,7 +544,7 @@ class CeleryConfig(object):
 DOCUMENTATION_URL='https://github.com/data-infra/cube-studio/wiki'
 BUG_REPORT_URL = 'https://github.com/data-infra/cube-studio/issues/new'
 GIT_URL = 'https://github.com/data-infra/cube-studio/tree/main'
-
+AI_ASSISTANT_URL=''
 
 ROBOT_PERMISSION_ROLES=[]   # 角色黑名单
 
@@ -678,24 +646,6 @@ GLOBAL_ENV={
     "KFJ_ENVIRONMENT":"{{cluster_name}}",
 }
 
-GPU_RESOURCE={
-    "gpu":"nvidia.com/gpu"
-}
-DEFAULT_GPU_RESOURCE_NAME='nvidia.com/gpu'
-
-# 配置禁用gpu的方法，不然对复合共用型机器，gpu会被共享使用
-GPU_NONE={
-    "gpu":['NVIDIA_VISIBLE_DEVICES','none']
-}
-
-# vgpu的类型方式
-VGPU_RESOURCE={
-}
-VGPU_DRIVE_TYPE = "vgpu"
-
-
-RDMA_RESOURCE_NAME=''
-
 DEFAULT_POD_RESOURCES={}
 
 ENABEL_ALERT_HOMEPAGE=True  # 报警消息是否在首页显示
@@ -706,7 +656,7 @@ HELP_URL={}
 CUSTOMIZE_JOB='自定义镜像' if BABEL_DEFAULT_LOCALE=='zh' else 'customize'
 LOGICAL_JOB = 'logical'
 PYTHON_JOB = 'python'
-USER_CUSTOMIZE_IMAGES=[CUSTOMIZE_JOB,'hyperparam-search-nni']  # 使用用户自定义的镜像而不使用模板的镜像，工作目录和启动命令，需要这些模板有images，command，workdir参数
+USER_CUSTOMIZE_IMAGES=[CUSTOMIZE_JOB,'hyperparameter-search-nni']  # 使用用户自定义的镜像而不使用模板的镜像，工作目录和启动命令，需要这些模板有images，command，workdir参数
 
 # admin管理员用户
 ADMIN_USER='admin'
@@ -734,23 +684,23 @@ REPOSITORY_ORG='ccr.ccs.tencentyun.com/cube-studio/'
 PUSH_REPOSITORY_ORG='ccr.ccs.tencentyun.com/cube-studio/'
 
 # 用户常用默认镜像
-USER_IMAGE = 'ccr.ccs.tencentyun.com/cube-studio/ubuntu-gpu:cuda11.8.0-cudnn8-python3.9'
+USER_IMAGE = 'ccr.ccs.tencentyun.com/cube-studio/ubuntu-gpu:cuda12.6-cudnn9-python3.9'
 # notebook每个pod使用的用户账号
 JUPYTER_ACCOUNTS=''
 HUBSECRET_NAMESPACE=[PIPELINE_NAMESPACE,AUTOML_NAMESPACE,NOTEBOOK_NAMESPACE,SERVICE_NAMESPACE,AIHUB_NAMESPACE]
 
 # notebook使用的镜像
 NOTEBOOK_IMAGES=[
-    ['ccr.ccs.tencentyun.com/cube-studio/notebook:vscode-ubuntu-cpu-base', 'vscode（cpu）'],
-    ['ccr.ccs.tencentyun.com/cube-studio/notebook:vscode-ubuntu-gpu-base', 'vscode（gpu）'],
-    ['ccr.ccs.tencentyun.com/cube-studio/notebook:jupyter-ubuntu22.04', 'jupyter（cpu）'],
-    ['ccr.ccs.tencentyun.com/cube-studio/notebook:jupyter-ubuntu22.04-cuda11.8.0-cudnn8','jupyter（gpu）'],
+    ['ccr.ccs.tencentyun.com/cube-studio/notebook:vscode-ubuntu22.04-cpu-conda', 'vscode（cpu）'],
+    ['ccr.ccs.tencentyun.com/cube-studio/notebook:vscode-ubuntu22.04-gpu-conda', 'vscode（gpu）'],
+    ['ccr.ccs.tencentyun.com/cube-studio/notebook:jupyter-ubuntu22.04-cpu-conda', 'jupyter（cpu）'],
+    ['ccr.ccs.tencentyun.com/cube-studio/notebook:jupyter-ubuntu22.04-gpu-conda','jupyter（gpu）'],
     ['ccr.ccs.tencentyun.com/cube-studio/notebook:jupyter-ubuntu-bigdata', 'jupyter（bigdata）'],
     ['ccr.ccs.tencentyun.com/cube-studio/notebook:jupyter-ubuntu-machinelearning', 'jupyter（machinelearning）'],
     ['ccr.ccs.tencentyun.com/cube-studio/notebook:jupyter-ubuntu-deeplearning', 'jupyter（deeplearning）'],
-    ['ccr.ccs.tencentyun.com/cube-studio/notebook:enterprise-jupyter-ubuntu-cpu-pro', 'jupyter-conda-pro（企业版）'],
-    ['ccr.ccs.tencentyun.com/cube-studio/notebook:enterprise-matlab-ubuntu-deeplearning', 'matlab（企业版）'],
-    ['ccr.ccs.tencentyun.com/cube-studio/notebook:enterprise-rstudio-ubuntu-bigdata', 'rstudio（企业版）'],
+    ['ccr.ccs.tencentyun.com/cube-studio/notebook:enterprise-jupyter-ubuntu-cpu-pro', 'jupyter-conda-pro（商业版）'],
+    ['ccr.ccs.tencentyun.com/cube-studio/notebook:enterprise-matlab-ubuntu-deeplearning', 'matlab（商业版）'],
+    ['ccr.ccs.tencentyun.com/cube-studio/notebook:enterprise-rstudio-ubuntu-bigdata', 'rstudio（商业版）'],
 ]
 
 # 定时检查大小的目录列表。需要再celery中启动检查任务
@@ -771,7 +721,7 @@ ARCHIVES_HOST_PATH = "/data/k8s/kubeflow/pipeline/archives"
 # prometheus地址
 PROMETHEUS = 'prometheus-k8s.monitoring:9090'
 # nni默认镜像
-NNI_IMAGES='ccr.ccs.tencentyun.com/cube-studio/nni:20240501'
+NNI_IMAGES='ccr.ccs.tencentyun.com/cube-studio/nni:20250601'
 
 # 数据集的存储地址
 DATASET_SAVEPATH = '/dataset/'
@@ -788,7 +738,7 @@ STORE_CONFIG = {
 
 K8S_DASHBOARD_CLUSTER = '/k8s/dashboard/cluster/'  #
 K8S_DASHBOARD_USER = '/k8s/dashboard/user1/'  #
-BLACK_PORT = [10250]   # 黑名单端口，cube-studio将不会占用这些端口，10250是kubelet的端口。
+BLACK_PORT = [10250]   # 黑名单端口，CubeStudio将不会占用这些端口，10250是kubelet的端口。
 
 K8S_NETWORK_MODE = 'iptables'   # iptables ipvs
 NOTEBOOK_EXCLUSIVE = False   # notebook 启动是否独占资源
@@ -883,12 +833,6 @@ MODEL_URLS = {
  # 可以跨域分享cookie的子域名，例如.svc.local.com
 COOKIE_DOMAIN = ''
 SERVICE_DOMAIN='service.svc.cluster.local'
-CHATGPT_TOKEN = []
-CHATGPT_CHAT_URL = []
-CHATGPT_ARGS = {
-    "model": 'gpt-5-chat'
-}
-
 
 # 所有训练集群的信息
 CLUSTERS={

@@ -35,16 +35,16 @@
 docker build --network=host -t ccr.ccs.tencentyun.com/cube-studio/kubeflow-dashboard:base-python3.9 -f install/docker/Dockerfile-base .
 
 使用基础镜像构建生产镜像
-docker build --network=host -t ccr.ccs.tencentyun.com/cube-studio/kubeflow-dashboard:2026.06.01 -f install/docker/Dockerfile .
+docker build --network=host -t ccr.ccs.tencentyun.com/cube-studio/kubeflow-dashboard:2026.09.01 -f install/docker/Dockerfile .
 
 构建frontend镜像
-docker build --network=host -t ccr.ccs.tencentyun.com/cube-studio/kubeflow-dashboard-frontend:2026.06.01 -f install/docker/dockerFrontend/Dockerfile .
+docker build --network=host -t ccr.ccs.tencentyun.com/cube-studio/kubeflow-dashboard-frontend:2026.09.01 -f install/docker/dockerFrontend/Dockerfile .
 ```
 
 ## 镜像拉取(如果你不参与开发可以直接使用线上镜像)
 ```
-docker pull ccr.ccs.tencentyun.com/cube-studio/kubeflow-dashboard:2026.06.01
-docker pull ccr.ccs.tencentyun.com/cube-studio/kubeflow-dashboard-frontend:2026.06.01
+docker pull ccr.ccs.tencentyun.com/cube-studio/kubeflow-dashboard:2026.09.01
+docker pull ccr.ccs.tencentyun.com/cube-studio/kubeflow-dashboard-frontend:2026.09.01
 ```
 
 ## deploy myapp (docker-compose)
@@ -78,6 +78,10 @@ conda install --file requirements.txt
 
 docker-compose.yaml文件在install/docker目录下，这里提供了mac和linux版本的docker-compose.yaml。
 
+本地开发的配置文件为`myapp/config.py`（平台配置）和`myapp/project.py`（消息推送、登录等可定制逻辑）。docker-compose已经把整个`myapp`目录挂载进容器的`/home/myapp/myapp/`，所以直接在本机ide中修改这两个文件即可生效，不需要单独挂载。
+
+注意：线上k8s部署使用的是`install/kubernetes/cube/overlays/config/`下的config.py和project.py（通过kubeflow-dashboard-config这个configmap挂载覆盖容器内的同名文件），本地调试的配置修改不会影响线上，需要线上生效时记得同步修改。
+
 1) debug backend
 ```
 STAGE: 'dev'
@@ -97,13 +101,13 @@ docker-compose -f docker-compose.yml  up
 
 2）本地连接k8s开发集群
 
-需要先在k8s开发集群部署一遍cube-studio，然后才能在本地连接并调度
+需要先在k8s开发集群部署一遍CubeStudio，然后才能在本地连接并调度
 
 ![k8s配置](https://cube-studio.oss-cn-hangzhou.aliyuncs.com/docs/image/localk8s.jpg)
 
 3) 修改minio地址
 
-将远端k8s上的kubeflow命名空间下的minio服务改为nodeport类型，然后修改install/docker/config.py中的MINIO_HOST为minio服务的ip:nodeport
+将远端k8s上的kubeflow命名空间下的minio服务改为nodeport类型，然后修改myapp/config.py中的MINIO_HOST为minio服务的ip:nodeport
 
 #### 前端页面本机开发和构建
 

@@ -11,7 +11,7 @@ kubeflow = [
 
 kubernetes_dashboard = [
     'kubernetesui/dashboard:v2.6.1',  # k8s dashboard
-    'ccr.ccs.tencentyun.com/cube-studio/k8s-dashboard:v2.6.1',
+    'ccr.ccs.tencentyun.com/cube-studio/k8s-dashboard:v2.6.0',
     'kubernetesui/metrics-scraper:v1.0.8',  # k8s dashboard 上的指标监控
 ]
 
@@ -51,8 +51,8 @@ pipeline = [
 ]
 cube_studio = [
     # 前后端
-    'ccr.ccs.tencentyun.com/cube-studio/kubeflow-dashboard-frontend:2026.06.01',
-    'ccr.ccs.tencentyun.com/cube-studio/kubeflow-dashboard:2026.06.01',
+    'ccr.ccs.tencentyun.com/cube-studio/kubeflow-dashboard-frontend:2026.09.01',
+    'ccr.ccs.tencentyun.com/cube-studio/kubeflow-dashboard:2026.09.01',
     # notebook基础镜像
     'ccr.ccs.tencentyun.com/cube-studio/notebook:vscode-ubuntu-cpu-base',
     'ccr.ccs.tencentyun.com/cube-studio/notebook:vscode-ubuntu-gpu-base',
@@ -63,7 +63,7 @@ cube_studio = [
     'ccr.ccs.tencentyun.com/cube-studio/notebook:jupyter-ubuntu-machinelearning',
     'ccr.ccs.tencentyun.com/cube-studio/notebook:jupyter-ubuntu-deeplearning',
     # 超参搜索的镜像
-    'ccr.ccs.tencentyun.com/cube-studio/nni:20240501',
+    'ccr.ccs.tencentyun.com/cube-studio/nni:20250601',
     # 内部服务镜像
     "phpmyadmin:5.2.1",
     # "ccr.ccs.tencentyun.com/cube-studio/patrikx3:latest",
@@ -115,7 +115,7 @@ user_image = [
     'docker:23.0.4',
 
     # 用户可能使用的基础镜像
-    'ccr.ccs.tencentyun.com/cube-studio/ubuntu-gpu:cuda11.8.0-cudnn8-python3.9',
+    'ccr.ccs.tencentyun.com/cube-studio/ubuntu-gpu:cuda12.6-cudnn9-python3.9',
 
 ]
 
